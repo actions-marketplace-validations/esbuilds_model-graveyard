@@ -138,7 +138,8 @@ export const isModelId = (s) => typeof s === 'string' && VALID_ID.test(s);
  */
 export function recoverId(modelId, context) {
   if (typeof modelId !== 'string') return null;
-  const id = modelId.trim();
+  // Upstream sometimes keeps the page's anchor tag: '<a id="..."></a>gpt-5'.
+  const id = modelId.replace(/<[^>]*>/g, '').trim();
   if (VALID_ID.test(id)) return id;
   if (typeof context !== 'string' || !id) return null;
   const name = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');

@@ -5,6 +5,7 @@
 // 1. Upstream feed vs data/snapshot.json (both normalized the way the package reads them). Fails on:
 //    - rows that disappeared (a scraper that broke, or a parse that turned an ID into a display name),
 //    - new rows whose model_id is not an ID and cannot be recovered from the context text,
+//    - new rows whose model_id is a plain word ("dashboard"), which would flag ordinary code,
 //    - a provider losing more than 10% of its rows,
 //    - a provider missing from the feed, or the feed as a whole not updated for more than 14 days.
 //      (A per-provider age is not measurable: upstream only moves last_observed when a row changes.)
@@ -44,6 +45,7 @@ export function diffFeed(snapshotRows, liveRows, today) {
   const notes = [];
   for (const [k, row] of snap) if (!live.has(k) && row.valid) problems.push(`Row disappeared from the feed: ${show(k)} (shutdown ${row.shutdown ?? 'none'})`);
   for (const [k, row] of live) if (!row.valid && !snap.has(k)) problems.push(`New row with an invalid model ID: ${show(k)}`);
+  for (const [k, row] of live) if (/^[a-z]+$/i.test(row.id) && !snap.has(k)) problems.push(`New row whose model ID is a plain word (drop it with an override if it is not a model): ${show(k)}`);
   const count = (m) => {
     const c = new Map();
     for (const r of m.values()) c.set(r.provider, (c.get(r.provider) ?? 0) + 1);
