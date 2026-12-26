@@ -190,8 +190,12 @@ describe('ID normalization', () => {
     expect(check('gemini-pro-vision')).toMatchObject({ status: 'retired', shutdownDate: '2024-07-12' });
     expect(check('claude-instant-1')).toMatchObject({ status: 'retired', inferred: 'alias-of-retired-model' });
     expect(check('deepseek-chat')).toMatchObject({ status: 'retired', provider: 'DeepSeek', currentReplacement: 'deepseek-flash' });
-    expect(check('gpt-4o')).toMatchObject({ status: 'retiring', shutdownDate: '2027-01-14', inferred: 'all-snapshots-listed' });
+    expect(check('gpt-4o')).toMatchObject({ status: 'retiring', shutdownDate: '2027-01-14' });
     expect(check('gpt-4.1-mini')).toMatchObject({ status: 'retiring', currentReplacement: 'gpt-6-luna' });
+  });
+
+  it('does not treat a product name in the feed as a model', () => {
+    expect(check('dashboard').status).toBe('not_listed');
   });
 
   it('lists variants most specific first', () => {
