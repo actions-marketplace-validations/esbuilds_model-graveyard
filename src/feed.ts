@@ -29,7 +29,7 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function recoverModelId(modelId: unknown, context: unknown): string | null {
   if (typeof modelId !== 'string') return null;
   // Upstream sometimes keeps the page's anchor tag: '<a id="..."></a>gpt-5'.
-  const id = modelId.replace(/<[^>]*>/g, '').trim();
+  const id = modelId.replace(/^\s*<a id="[^"]*"><\/a>/, '').trim();
   if (VALID_ID.test(id)) return id;
   if (typeof context !== 'string' || !id) return null;
   const name = escapeRegExp(id).replace(/\s+/g, '\\s+');

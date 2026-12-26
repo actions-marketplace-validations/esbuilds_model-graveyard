@@ -19,6 +19,7 @@ const timed = async <T>(run: () => Promise<T>) => {
 
 describe('loadFeed on a bad network', () => {
   it('gives up on a hanging request after timeoutMs, even when the fetch ignores its abort signal', async () => {
+    bundledFeed(); // Built once on first use; a slow runner should not count that as waiting.
     const { value, ms } = await timed(() => loadFeed({ cacheDir: tmp(), fetch: hang, timeoutMs: 150 }));
     expect(ms).toBeLessThan(1000);
     expect(value.origin).toBe('bundled');
