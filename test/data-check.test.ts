@@ -39,6 +39,14 @@ describe('data check: feed vs snapshot', () => {
     expect(diffFeed(snap, live, '2026-12-10').problems).toEqual(['New row with an invalid model ID: OpenAI: graders for eval workflows']);
   });
 
+  it('fails on a new row whose ID is a plain word', async () => {
+    const { diffFeed } = await load('check.mjs');
+    const snap = [...rows('OpenAI', 20), { provider: 'OpenAI', model_id: 'davinci' }];
+    const { problems } = diffFeed(snap, [...snap, { provider: 'OpenAI', model_id: 'dashboard' }], '2026-12-10');
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/plain word.*OpenAI: dashboard/);
+  });
+
   it('fails when a provider loses more than 10% of its rows, or vanishes', async () => {
     const { diffFeed } = await load('check.mjs');
     const snap = [...rows('Groq', 20), ...rows('Cohere', 10)];
@@ -144,10 +152,14 @@ describe('ID recovery is the same in the scripts and the package', () => {
       ['Agent Builder', 'Recommended replacement: [Agents SDK](https://x) (beta)'],
       ['A (b)', 'A (b) ( real-id ) text'],
       ['', 'x'],
+      ['<a id="2026-06-03-x"></a>gpt-5', undefined],
+      ['<a id="2026-06-03-agent-builder"></a>Agent Builder', undefined],
     ];
     for (const [id, ctx] of cases) expect(recoverId(id, ctx), id).toBe(recoverModelId(id, ctx));
     expect(recoverModelId(cases[1]![0], cases[1]![1])).toBe('claude-sonnet-4-5');
     expect(recoverModelId(cases[2]![0], cases[2]![1])).toBeNull();
     expect(recoverModelId(cases[3]![0], cases[3]![1])).toBeNull();
+    expect(recoverModelId(cases[6]![0], undefined)).toBe('gpt-5');
+    expect(recoverModelId(cases[7]![0], undefined)).toBeNull();
   });
 });

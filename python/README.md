@@ -36,7 +36,7 @@ In a pre-commit config you don't need this package at all. The hook builds its o
 ```yaml
 repos:
   - repo: https://github.com/esbuilds/model-graveyard
-    rev: v0.2.0
+    rev: v0.2.1
     hooks:
       - id: model-graveyard
 ```

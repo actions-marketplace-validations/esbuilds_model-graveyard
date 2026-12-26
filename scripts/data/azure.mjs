@@ -27,8 +27,10 @@ export function parseReplacement(plain) {
   const text = plain.replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
   if (!text || text === '—' || text === '-') return { ids: [], note: null };
   const ids = [];
-  let other = false;
-  for (const part of text.split(/,|\bor\b|\band\b|(?:Transcription|Translation):/)) {
+  // Labels split a cell by use or region: "Global and Data Zone: gpt-6-luna Regional: gpt-5.1".
+  const unlabeled = text.replace(/\b[A-Z][A-Za-z ]*:/g, ',');
+  let other = unlabeled !== text;
+  for (const part of unlabeled.split(/,|\bor\b|\band\b/)) {
     const p = part.replace(/\([^)]*\)/g, '').trim();
     if (!p) continue;
     if (isModelId(p)) ids.push(p);

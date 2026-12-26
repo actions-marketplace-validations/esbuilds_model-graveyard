@@ -17,20 +17,24 @@ export default async function generate(fetchText) {
   expect(md, '## Deprecated & retired models', 'deprecated table heading');
 
   // Model page path -> first API name. Active models are bullet items:
-  // "- [Mistral Large 4](/llms/models/mistral-large-4-0/llms.txt) (v26.10 · `mistral-large-4`, ...)".
+  // "- [Mistral Large 4](/models/mistral-large-4-0.md) (v26.10 · `mistral-large-4`, ...)".
   const apiByPath = new Map();
-  for (const m of md.matchAll(/^- \[[^\]]+\]\((\/llms\/models\/[^)]+)\) \(([^)]*)\)/gm)) {
+  for (const m of md.matchAll(/^- \[[^\]]+\]\((\/models\/[^)]+)\) \(([^)]*)\)/gm)) {
     const ids = backticked(m[2]).filter(isModelId);
     if (ids.length && !apiByPath.has(m[1])) apiByPath.set(m[1], ids[0]);
   }
   const table = mdTables(md).find((t) => t.heading === 'Deprecated & retired models');
   if (!table || table.headers.join('|') !== 'Model|Version|API|Deprecation|Retirement|Alternative') throw new Error('page changed: deprecated table columns');
-  const pathOf = (cell) => /\]\((\/llms\/models\/[^)]+)\)/.exec(cell)?.[1] ?? null;
+  const pathOf = (cell) => /\]\((\/models\/[^)]+)\)/.exec(cell)?.[1] ?? null;
   for (const [model, , api] of table.rows) {
     const path = pathOf(model);
     const ids = backticked(api).filter(isModelId);
     if (path && ids.length && !apiByPath.has(path)) apiByPath.set(path, ids[0]);
   }
+
+  // A cell that is neither "-" nor a model link means the link format moved again.
+  const unread = table.rows.filter((r) => r[5] && r[5] !== '-' && !pathOf(r[5]));
+  if (unread.length) throw new Error(`page changed: ${unread.length} alternatives are not model links (${unread[0][5]})`);
 
   const entries = [];
   const skipped = [];
